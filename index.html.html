@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pet & Suculentinhas do Amor</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0f7f0;
+    --surface: #ffffff;
+    --surface2: #e8f5e8;
+    --border: #c8e6c9;
+    --accent: #2e7d32;
+    --accent2: #66bb6a;
+    --accent3: #a5d6a7;
+    --text: #1b2e1b;
+    --muted: #6a8f6a;
+    --danger: #e53935;
+    --warn: #f57c00;
+    --success: #2e7d32;
+    --gold: #f9a825;
+  }
+
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 250px;
+    background: var(--accent);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    box-shadow: 4px 0 20px rgba(46,125,50,0.15);
+  }
+
+  .logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 72px; height: 72px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .logo-icon img { width: 64px; height: 64px; object-fit: contain; }
+
+  .logo-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 3px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 12px; border-radius: 10px;
+    cursor: pointer; font-size: 14px; font-weight: 500;
+    color: rgba(255,255,255,0.7);
+    transition: all 0.15s; border: none; background: none;
+    width: 100%; text-align: left;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.2); color: #fff; font-weight: 700; }
+  .nav-item .icon { font-size: 17px; width: 20px; text-align: center; }
+
+  .nav-section {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4); padding: 12px 12px 4px; margin-top: 6px;
+  }
+
+  .nav-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* MAIN */
+  .main { margin-left: 250px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+    box-shadow: 0 2px 8px rgba(46,125,50,0.08);
+  }
+
+  .page-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--accent); }
+
+  .btn {
+    padding: 9px 20px; border-radius: 9px; border: none;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1b5e20; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(46,125,50,0.3); }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); font-size: 12px; padding: 5px 10px; }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+  .btn-edit { background: transparent; color: var(--warn); border: 1px solid var(--warn); font-size: 12px; padding: 5px 10px; }
+  .btn-edit:hover { background: var(--warn); color: #fff; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+  .content { padding: 28px 32px; flex: 1; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 22px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(46,125,50,0.06);
+  }
+
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .stat-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .stat-card:nth-child(2)::before { background: linear-gradient(90deg, #66bb6a, #aed581); }
+  .stat-card:nth-child(3)::before { background: linear-gradient(90deg, #26a69a, #4db6ac); }
+  .stat-card:nth-child(4)::before { background: linear-gradient(90deg, var(--gold), #ffca28); }
+
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); }
+  .stat-value { font-size: 34px; font-family: 'Playfair Display', serif; font-weight: 700; margin: 4px 0 2px; color: var(--accent); }
+  .stat-desc { font-size: 12px; color: var(--muted); }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(46,125,50,0.05);
+  }
+
+  .card-header {
+    padding: 18px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+    background: linear-gradient(to right, rgba(232,245,232,0.5), transparent);
+  }
+
+  .card-title { font-size: 15px; font-weight: 700; color: var(--accent); }
+
+  .search-input {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text);
+    width: 220px; outline: none; transition: border-color 0.15s;
+  }
+
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; padding: 11px 20px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  td { padding: 13px 20px; font-size: 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(46,125,50,0.03); }
+
+  .badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+  }
+
+  .badge-dog { background: rgba(46,125,50,0.1); color: var(--accent); }
+  .badge-cat { background: rgba(102,187,106,0.15); color: #388e3c; }
+  .badge-other { background: rgba(38,166,154,0.12); color: #00796b; }
+  .badge-active { background: rgba(46,125,50,0.1); color: var(--success); }
+  .badge-pending { background: rgba(245,124,0,0.1); color: var(--warn); }
+  .badge-done { background: rgba(46,125,50,0.12); color: var(--success); }
+
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--surface2); border: 2px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 15px; margin-right: 10px; vertical-align: middle;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 30px; width: 540px;
+    max-width: 95vw; max-height: 90vh; overflow-y: auto;
+    position: relative; animation: slideUp 0.2s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700;
+    color: var(--accent); margin-bottom: 22px;
+  }
+
+  .modal-close { position: absolute; top: 16px; right: 20px; background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  input, select, textarea {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 10px 13px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--text); outline: none; transition: border-color 0.15s; width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(46,125,50,0.1); }
+  select option { background: #fff; }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .form-actions {
+    display: flex; gap: 10px; justify-content: flex-end;
+    margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border);
+  }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+  .empty-icon { font-size: 44px; margin-bottom: 10px; }
+  .empty-text { font-size: 14px; }
+
+  /* AGENDA */
+  .agenda-list { padding: 0 20px 20px; }
+  .agenda-item {
+    background: linear-gradient(135deg, rgba(232,245,232,0.8), rgba(200,230,201,0.4));
+    border-radius: 12px; padding: 14px 18px; margin-top: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-left: 3px solid var(--accent); transition: transform 0.15s;
+    border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  }
+  .agenda-item:hover { transform: translateX(4px); }
+  .agenda-info { flex: 1; }
+  .agenda-name { font-size: 14px; font-weight: 700; }
+  .agenda-details { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .agenda-time { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+
+  /* ALERTA */
+  #alerta-dia {
+    background: linear-gradient(135deg, var(--accent), #388e3c);
+    border-radius: 14px; padding: 18px 24px;
+    margin-bottom: 22px; color: #fff;
+  }
+
+  /* DISTÂNCIA */
+  .dist-card {
+    background: linear-gradient(135deg, rgba(46,125,50,0.05), rgba(102,187,106,0.05));
+    border: 2px solid var(--border); border-radius: 14px;
+    padding: 22px; margin-bottom: 20px;
+  }
+
+  .dist-result {
+    background: var(--accent); color: #fff;
+    border-radius: 12px; padding: 16px 20px;
+    margin-top: 14px; display: none;
+    text-align: center;
+  }
+
+  .dist-km { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900; }
+  .dist-tempo { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+
+  .dist-lista {
+    margin-top: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .dist-item {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 14px;
+  }
+
+  .dist-item-info { flex: 1; }
+  .dist-item-nome { font-weight: 700; }
+  .dist-item-end { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .dist-badge { background: var(--accent); color: #fff; border-radius: 20px; padding: 3px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+  .actions { display: flex; gap: 6px; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48dGV4dCB5PSIuOWVtIiBmb250LXNpemU9IjkwIj7wn42lfTwvdGV4dD48L3N2Zz4=" alt="logo" id="logo-img" style="width:56px;height:56px;">
+    </div>
+    <div>
+      <div class="logo-title">Pet & Suculentinhas<br>do Amor</div>
+      <div class="logo-sub">Sistema de Gestão</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Principal</div>
+    <button class="nav-item active" onclick="showPage('dashboard', this)"><span class="icon">🌿</span> Dashboard</button>
+    <button class="nav-item" onclick="showPage('clientes', this)"><span class="icon">👥</span> Clientes</button>
+    <button class="nav-item" onclick="showPage('pets', this)"><span class="icon">🐶</span> Pets</button>
+    <button class="nav-item" onclick="showPage('agendamentos', this)"><span class="icon">📅</span> Agendamentos</button>
+    <button class="nav-item" onclick="showPage('servicos', this)"><span class="icon">✂️</span> Serviços</button>
+    <button class="nav-item" onclick="showPage('financeiro', this)"><span class="icon">💰</span> Financeiro</button>
+    <div class="nav-section">Motorista</div>
+    <button class="nav-item" onclick="showPage('distancia', this)"><span class="icon">📍</span> Calcular Distância</button>
+  </nav>
+  <div class="nav-footer">🌵 Pet & Suculentinhas do Amor<br>com carinho 💚</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <button class="btn btn-primary" id="topAction" onclick="triggerAction()">+ Novo Cliente</button>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div id="alerta-dia" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+          <div>
+            <div style="font-family:Playfair Display,serif;font-size:18px;font-weight:700;">🔔 Agendamentos de Hoje</div>
+            <div id="alerta-lista" style="margin-top:6px;font-size:13px;opacity:0.9;line-height:1.8;"></div>
+          </div>
+          <div id="alerta-count" style="font-family:Playfair Display,serif;font-size:52px;font-weight:900;opacity:0.2;"></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Clientes</div><div class="stat-value" id="stat-clientes">0</div><div class="stat-desc">cadastrados</div></div>
+        <div class="stat-card"><div class="stat-label">Pets</div><div class="stat-value" id="stat-pets">0</div><div class="stat-desc">registrados</div></div>
+        <div class="stat-card"><div class="stat-label">Agendamentos</div><div class="stat-value" id="stat-agendamentos">0</div><div class="stat-desc">no total</div></div>
+        <div class="stat-card"><div class="stat-label">Receita</div><div class="stat-value" id="stat-receita">R$0</div><div class="stat-desc">concluída</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📅 Próximos Agendamentos</div></div>
+        <div class="agenda-list" id="dash-agenda"><div class="empty"><div class="empty-icon">📆</div><div class="empty-text">Nenhum agendamento ainda</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">👥 Últimos Clientes</div></div>
+        <table><thead><tr><th>Cliente</th><th>Telefone</th><th>Pets</th><th>Desde</th></tr></thead>
+        <tbody id="dash-clientes"><tr><td colspan="4"><div class="empty"><div class="empty-icon">🌿</div><div class="empty-text">Nenhum cliente ainda</div></div></td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="page" id="page-clientes">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Todos os Clientes</div>
+          <input type="text" class="search-input" placeholder="🔍 Buscar cliente..." oninput="filterClientes(this.value)">
+        </div>
+        <table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Endereço</th><th>Pets</th><th>Ações</th></tr></thead>
+        <tbody id="tabela-clientes"><tr><td colspan="6"><div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Nenhum cliente cadastrado</div></div></td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- PETS -->
+    <div class="page" id="page-pets">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Todos os Pets</div>
+          <input type="text" class="search-input" placeholder="🔍 Buscar pet..." oninput="filterPets(this.value)">
+        </div>
+        <table><thead><tr><th>Pet</th><th>Espécie</th><th>Raça</th><th>Idade</th><th>Dono</th><th>Obs.</th><th>Ações</th></tr></thead>
+        <tbody id="tabela-pets"><tr><td colspan="7"><div class="empty"><div class="empty-icon">🐾</div><div class="empty-text">Nenhum pet cadastrado</div></div></td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- AGENDAMENTOS -->
+    <div class="page" id="page-agendamentos">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Agendamentos</div></div>
+        <table><thead><tr><th>Data / Hora</th><th>Pet</th><th>Dono</th><th>Serviço</th><th>Status</th><th>Valor</th><th>Ações</th></tr></thead>
+        <tbody id="tabela-agendamentos"><tr><td colspan="7"><div class="empty"><div class="empty-icon">📅</div><div class="empty-text">Nenhum agendamento</div></div></td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- SERVIÇOS -->
+    <div class="page" id="page-servicos">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Serviços Oferecidos</div></div>
+        <table><thead><tr><th>Serviço</th><th>Descrição</th><th>Preço</th><th>Duração</th><th>Ações</th></tr></thead>
+        <tbody id="tabela-servicos"><tr><td colspan="5"><div class="empty"><div class="empty-icon">✂️</div><div class="empty-text">Nenhum serviço cadastrado</div></div></td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- FINANCEIRO -->
+    <div class="page" id="page-financeiro">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Recebido</div><div class="stat-value" id="fin-total">R$0</div><div class="stat-desc">em serviços</div></div>
+        <div class="stat-card"><div class="stat-label">Agend. Pagos</div><div class="stat-value" id="fin-pagos">0</div><div class="stat-desc">concluídos</div></div>
+        <div class="stat-card"><div class="stat-label">A Receber</div><div class="stat-value" id="fin-pendente">R$0</div><div class="stat-desc">pendentes</div></div>
+        <div class="stat-card"><div class="stat-label">Total Agend.</div><div class="stat-value" id="fin-count">0</div><div class="stat-desc">registrados</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📋 Histórico Financeiro</div></div>
+        <table><thead><tr><th>Data</th><th>Pet / Dono</th><th>Serviço</th><th>Valor</th><th>Status</th></tr></thead>
+        <tbody id="tabela-financeiro"></tbody></table>
+      </div>
+    </div>
+
+    <!-- DISTÂNCIA -->
+    <div class="page" id="page-distancia">
+      <div class="dist-card">
+        <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--accent);margin-bottom:6px;">📍 Calcular Distância</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:18px;">Digite o endereço do petshop e do cliente para calcular a distância em linha reta.</div>
+
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="form-group full">
+            <label>📍 Endereço do Petshop (origem)</label>
+            <input type="text" id="end-origem" placeholder="Ex: Rua das Flores, 123, São Paulo, SP" value="">
+          </div>
+          <div class="form-group full">
+            <label>🏠 Endereço do Cliente (destino)</label>
+            <input type="text" id="end-destino" placeholder="Ex: Av. Paulista, 1000, São Paulo, SP">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;padding:13px;font-size:15px;" onclick="calcularDistancia()">
+          🗺️ Calcular Distância
+        </button>
+
+        <div id="dist-loading" style="display:none;text-align:center;padding:16px;color:var(--muted);font-size:14px;">
+          ⏳ Calculando...
+        </div>
+
+        <div class="dist-result" id="dist-result">
+          <div style="font-size:13px;opacity:0.8;margin-bottom:4px;">Distância estimada</div>
+          <div class="dist-km" id="dist-km">— km</div>
+          <div class="dist-tempo" id="dist-tempo"></div>
+          <div style="font-size:11px;opacity:0.6;margin-top:8px;">* Distância em linha reta. No trânsito pode variar.</div>
+        </div>
+      </div>
+
+      <!-- Calcular para todos os clientes -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🚗 Distância para todos os clientes</div>
+          <button class="btn btn-primary btn-sm" onclick="calcularTodos()">Calcular Todos</button>
+        </div>
+        <div id="dist-lista-clientes" style="padding:16px;">
+          <div class="empty"><div class="empty-icon">📍</div><div class="empty-text">Clique em "Calcular Todos" para ver a distância do petshop até cada cliente</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODAL CLIENTE -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-cliente')">×</button>
+    <div class="modal-title">👤 Cadastrar Cliente</div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Nome Completo *</label><input type="text" id="cli-nome" placeholder="Ex: Maria Silva"></div>
+      <div class="form-group"><label>Telefone *</label><input type="text" id="cli-tel" placeholder="(11) 99999-9999"></div>
+      <div class="form-group"><label>E-mail</label><input type="email" id="cli-email" placeholder="email@exemplo.com"></div>
+      <div class="form-group full"><label>Endereço completo</label><input type="text" id="cli-end" placeholder="Rua, número, bairro"></div>
+      <div class="form-group"><label>Cidade</label><input type="text" id="cli-cidade" placeholder="São Paulo"></div>
+      <div class="form-group"><label>CPF</label><input type="text" id="cli-cpf" placeholder="000.000.000-00"></div>
+      <div class="form-group full"><label>Observações</label><textarea id="cli-obs" placeholder="Informações adicionais..."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarCliente()">✓ Salvar Cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PET -->
+<div class="modal-overlay" id="modal-pet">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-pet')">×</button>
+    <div class="modal-title">🐾 Cadastrar Pet</div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Nome do Pet *</label><input type="text" id="pet-nome" placeholder="Ex: Bob"></div>
+      <div class="form-group"><label>Espécie *</label>
+        <select id="pet-especie">
+          <option value="">Selecione...</option>
+          <option value="Cachorro">🐶 Cachorro</option>
+          <option value="Gato">🐱 Gato</option>
+          <option value="Ave">🦜 Ave</option>
+          <option value="Roedor">🐹 Roedor</option>
+          <option value="Réptil">🦎 Réptil</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Raça</label><input type="text" id="pet-raca" placeholder="Ex: Golden Retriever"></div>
+      <div class="form-group"><label>Sexo</label>
+        <select id="pet-sexo"><option value="">Selecione...</option><option value="Macho">Macho</option><option value="Fêmea">Fêmea</option></select>
+      </div>
+      <div class="form-group"><label>Idade (anos)</label><input type="number" id="pet-idade" placeholder="Ex: 3" min="0"></div>
+      <div class="form-group"><label>Peso (kg)</label><input type="number" id="pet-peso" placeholder="Ex: 12.5" step="0.1"></div>
+      <div class="form-group"><label>Cor / Pelagem</label><input type="text" id="pet-cor" placeholder="Ex: Caramelo"></div>
+      <div class="form-group full"><label>Dono *</label><select id="pet-dono"></select></div>
+      <div class="form-group full"><label>Alergias / Cuidados especiais</label><textarea id="pet-obs" placeholder="Ex: Alérgico a determinados xampus..."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-pet')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarPet()">✓ Salvar Pet</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AGENDAMENTO -->
+<div class="modal-overlay" id="modal-agendamento">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-agendamento')">×</button>
+    <div class="modal-title">📅 Novo Agendamento</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Data *</label><input type="date" id="ag-data"></div>
+      <div class="form-group"><label>Horário *</label><input type="time" id="ag-hora"></div>
+      <div class="form-group full"><label>Pet *</label><select id="ag-pet"></select></div>
+      <div class="form-group full"><label>Serviço *</label><select id="ag-servico"></select></div>
+      <div class="form-group"><label>Valor (R$)</label><input type="number" id="ag-valor" placeholder="0,00" step="0.01"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="ag-status">
+          <option value="Pendente">Pendente</option>
+          <option value="Confirmado">Confirmado</option>
+          <option value="Concluído">Concluído</option>
+          <option value="Cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div class="form-group full"><label>Observações</label><textarea id="ag-obs" placeholder="..."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-agendamento')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarAgendamento()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SERVIÇO -->
+<div class="modal-overlay" id="modal-servico">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-servico')">×</button>
+    <div class="modal-title">✂️ Cadastrar Serviço</div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Nome *</label><input type="text" id="srv-nome" placeholder="Ex: Banho e Tosa"></div>
+      <div class="form-group full"><label>Descrição</label><textarea id="srv-desc" placeholder="..."></textarea></div>
+      <div class="form-group"><label>Preço (R$) *</label><input type="number" id="srv-preco" placeholder="0,00" step="0.01"></div>
+      <div class="form-group"><label>Duração</label><input type="text" id="srv-dur" placeholder="Ex: 2 horas"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-servico')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarServico()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPRESSÃO -->
+<div class="modal-overlay" id="modal-print">
+  <div class="modal" style="width:620px;">
+    <button class="modal-close" onclick="closeModal('modal-print')">×</button>
+    <div class="modal-title">🖨️ Ficha do Cliente</div>
+    <div id="print-area"></div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-print')">Fechar</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== CARREGAR LOGO =====
+(function() {
+  const img = document.getElementById('logo-img');
+  // Usa emoji como fallback — o usuário pode trocar pela imagem real
+  img.src = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E🐶%3C/text%3E%3C/svg%3E";
+})();
+
+// ===== DATA =====
+let data = {
+  clientes: [], pets: [], agendamentos: [],
+  servicos: [
+    { id:1, nome:'Banho — Porte Pequeno', desc:'Banho completo com secagem', preco:60, dur:'1 hora' },
+    { id:2, nome:'Banho — Porte Médio',   desc:'Banho completo com secagem', preco:80, dur:'1h30' },
+    { id:3, nome:'Banho — Porte Grande',  desc:'Banho completo com secagem', preco:90, dur:'2 horas' },
+    { id:4, nome:'Tosa — Porte Pequeno',  desc:'Tosa completa', preco:80, dur:'1h30' },
+    { id:5, nome:'Tosa — Porte Médio',    desc:'Tosa completa', preco:90, dur:'2 horas' },
+    { id:6, nome:'Tosa — Porte Grande',   desc:'Tosa completa', preco:120, dur:'2h30' },
+  ],
+  nextId: { clientes:1, pets:1, agendamentos:1, servicos:7 },
+  enderecoLoja: ''
+};
+
+let currentPage = 'dashboard';
+let editingId = { cliente:null, pet:null, agendamento:null, servico:null };
+
+function salvarDados() { try { localStorage.setItem('petshop_sucul', JSON.stringify(data)); } catch(e) {} }
+function carregarDados() {
+  try {
+    const s = localStorage.getItem('petshop_sucul');
+    if (s) {
+      const p = JSON.parse(s);
+      // Preserva clientes, pets, agendamentos mas SEMPRE usa serviços do código
+      data.clientes = p.clientes || [];
+      data.pets = p.pets || [];
+      data.agendamentos = p.agendamentos || [];
+      data.nextId.clientes = p.nextId?.clientes || 1;
+      data.nextId.pets = p.nextId?.pets || 1;
+      data.nextId.agendamentos = p.nextId?.agendamentos || 1;
+      data.enderecoLoja = p.enderecoLoja || '';
+      // Serviços sempre vêm do código (não do localStorage)
+    }
+  } catch(e) {}
+}
+
+// ===== NAV =====
+function showPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  btn.classList.add('active');
+  currentPage = page;
+  const titles = { dashboard:'Dashboard', clientes:'Clientes', pets:'Pets', agendamentos:'Agendamentos', servicos:'Serviços', financeiro:'Financeiro', distancia:'Calcular Distância' };
+  const actions = { dashboard:'+ Novo Cliente', clientes:'+ Novo Cliente', pets:'+ Novo Pet', agendamentos:'+ Agendamento', servicos:'+ Novo Serviço', financeiro:null, distancia:null };
+  document.getElementById('pageTitle').textContent = titles[page];
+  const tb = document.getElementById('topAction');
+  if (actions[page]) { tb.style.display=''; tb.textContent=actions[page]; } else { tb.style.display='none'; }
+  if (page==='dashboard') renderDashboard();
+  if (page==='clientes') renderClientes();
+  if (page==='pets') renderPets();
+  if (page==='agendamentos') renderAgendamentos();
+  if (page==='servicos') renderServicos();
+  if (page==='financeiro') renderFinanceiro();
+  if (page==='distancia') { if(data.enderecoLoja) document.getElementById('end-origem').value = data.enderecoLoja; }
+}
+
+function triggerAction() {
+  const map = { dashboard:()=>openModal('modal-cliente'), clientes:()=>openModal('modal-cliente'), pets:()=>openModal('modal-pet'), agendamentos:()=>openModal('modal-agendamento'), servicos:()=>openModal('modal-servico') };
+  if (map[currentPage]) map[currentPage]();
+}
+
+// ===== MODALS =====
+function openModal(id) {
+  if (id==='modal-pet') populatePetDono();
+  if (id==='modal-agendamento') { populateAgPet(); populateAgServico(); }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); Object.keys(editingId).forEach(k=>editingId[k]=null); }
+document.querySelectorAll('.modal-overlay').forEach(m => { m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }); });
+
+// ===== CLIENTES =====
+function salvarCliente() {
+  const nome=document.getElementById('cli-nome').value.trim(), tel=document.getElementById('cli-tel').value.trim();
+  if (!nome||!tel) { alert('Nome e telefone obrigatórios!'); return; }
+  const obj = { id:editingId.cliente||data.nextId.clientes++, nome, tel, email:document.getElementById('cli-email').value.trim(), end:document.getElementById('cli-end').value.trim(), cidade:document.getElementById('cli-cidade').value.trim(), cpf:document.getElementById('cli-cpf').value.trim(), obs:document.getElementById('cli-obs').value.trim(), data:new Date().toLocaleDateString('pt-BR') };
+  if (editingId.cliente) { data.clientes=data.clientes.map(c=>c.id===editingId.cliente?obj:c); } else { data.clientes.push(obj); }
+  closeModal('modal-cliente');
+  ['cli-nome','cli-tel','cli-email','cli-end','cli-cidade','cli-cpf','cli-obs'].forEach(id=>{document.getElementById(id).value='';});
+  renderClientes(); renderDashboard(); salvarDados(); showToast('✅ Cliente salvo!');
+}
+
+function renderClientes(filter='') {
+  const tbody=document.getElementById('tabela-clientes');
+  let list=data.clientes.filter(c=>c.nome.toLowerCase().includes(filter.toLowerCase())||c.tel.includes(filter));
+  if (!list.length) { tbody.innerHTML=`<tr><td colspan="6"><div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Nenhum cliente encontrado</div></div></td></tr>`; return; }
+  tbody.innerHTML=list.map(c=>{
+    const pc=data.pets.filter(p=>p.donoId===c.id).length;
+    return `<tr><td><span class="avatar">👤</span>${c.nome}</td><td>${c.tel}</td><td>${c.email||'<span style="color:var(--muted)">—</span>'}</td><td>${c.end?c.end+(c.cidade?', '+c.cidade:''):'<span style="color:var(--muted)">—</span>'}</td><td><span class="badge badge-active">${pc} pet${pc!==1?'s':''}</span></td><td><div class="actions"><button class="btn" style="background:transparent;color:#1976d2;border:1px solid #1976d2;font-size:12px;padding:5px 10px;" onclick="imprimirFicha(${c.id})">🖨️</button><button class="btn btn-edit" onclick="editCliente(${c.id})">✏️</button><button class="btn btn-danger" onclick="deletar('clientes',${c.id})">🗑️</button></div></td></tr>`;
+  }).join('');
+}
+
+function editCliente(id) {
+  const c=data.clientes.find(x=>x.id===id); if(!c) return;
+  editingId.cliente=id;
+  document.getElementById('cli-nome').value=c.nome; document.getElementById('cli-tel').value=c.tel; document.getElementById('cli-email').value=c.email; document.getElementById('cli-end').value=c.end; document.getElementById('cli-cidade').value=c.cidade; document.getElementById('cli-cpf').value=c.cpf; document.getElementById('cli-obs').value=c.obs;
+  openModal('modal-cliente');
+}
+function filterClientes(v) { renderClientes(v); }
+
+// ===== PETS =====
+function populatePetDono() { document.getElementById('pet-dono').innerHTML='<option value="">Selecione o dono...</option>'+data.clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join(''); }
+
+function salvarPet() {
+  const nome=document.getElementById('pet-nome').value.trim(), especie=document.getElementById('pet-especie').value, donoId=parseInt(document.getElementById('pet-dono').value);
+  if (!nome||!especie||!donoId) { alert('Nome, espécie e dono obrigatórios!'); return; }
+  const dono=data.clientes.find(c=>c.id===donoId);
+  const obj={ id:editingId.pet||data.nextId.pets++, nome, especie, donoId, donoNome:dono?.nome||'', raca:document.getElementById('pet-raca').value.trim(), sexo:document.getElementById('pet-sexo').value, idade:document.getElementById('pet-idade').value, peso:document.getElementById('pet-peso').value, cor:document.getElementById('pet-cor').value.trim(), obs:document.getElementById('pet-obs').value.trim() };
+  if (editingId.pet) { data.pets=data.pets.map(p=>p.id===editingId.pet?obj:p); } else { data.pets.push(obj); }
+  closeModal('modal-pet');
+  ['pet-nome','pet-raca','pet-obs','pet-idade','pet-peso','pet-cor'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('pet-especie').value=''; document.getElementById('pet-sexo').value=''; document.getElementById('pet-dono').value='';
+  renderPets(); salvarDados(); showToast('✅ Pet salvo!');
+}
+
+function renderPets(filter='') {
+  const tbody=document.getElementById('tabela-pets');
+  let list=data.pets.filter(p=>p.nome.toLowerCase().includes(filter.toLowerCase())||(p.donoNome||'').toLowerCase().includes(filter.toLowerCase()));
+  if (!list.length) { tbody.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="empty-icon">🐾</div><div class="empty-text">Nenhum pet encontrado</div></div></td></tr>`; return; }
+  const em={Cachorro:'🐶',Gato:'🐱',Ave:'🦜',Roedor:'🐹','Réptil':'🦎',Outro:'🐾'}, bm={Cachorro:'badge-dog',Gato:'badge-cat'};
+  tbody.innerHTML=list.map(p=>`<tr><td><span class="avatar">${em[p.especie]||'🐾'}</span>${p.nome}</td><td><span class="badge ${bm[p.especie]||'badge-other'}">${p.especie}</span></td><td>${p.raca||'—'}</td><td>${p.idade?p.idade+' ano'+(p.idade!=1?'s':''):'—'}</td><td>${p.donoNome}</td><td>${p.obs?`<span title="${p.obs}" style="cursor:help;color:var(--warn)">⚠️</span>`:'—'}</td><td><div class="actions"><button class="btn btn-edit" onclick="editPet(${p.id})">✏️</button><button class="btn btn-danger" onclick="deletar('pets',${p.id})">🗑️</button></div></td></tr>`).join('');
+}
+
+function editPet(id) {
+  const p=data.pets.find(x=>x.id===id); if(!p) return;
+  editingId.pet=id; populatePetDono();
+  document.getElementById('pet-nome').value=p.nome; document.getElementById('pet-especie').value=p.especie; document.getElementById('pet-raca').value=p.raca; document.getElementById('pet-sexo').value=p.sexo; document.getElementById('pet-idade').value=p.idade; document.getElementById('pet-peso').value=p.peso; document.getElementById('pet-cor').value=p.cor; document.getElementById('pet-dono').value=p.donoId; document.getElementById('pet-obs').value=p.obs;
+  openModal('modal-pet');
+}
+function filterPets(v) { renderPets(v); }
+
+// ===== AGENDAMENTOS =====
+function populateAgPet() { document.getElementById('ag-pet').innerHTML='<option value="">Selecione o pet...</option>'+data.pets.map(p=>`<option value="${p.id}">${p.nome} (${p.donoNome})</option>`).join(''); }
+function populateAgServico() { document.getElementById('ag-servico').innerHTML='<option value="">Selecione o serviço...</option>'+data.servicos.map(s=>`<option value="${s.id}">${s.nome} — R$${s.preco}</option>`).join(''); }
+
+function salvarAgendamento() {
+  const dt=document.getElementById('ag-data').value, hr=document.getElementById('ag-hora').value, petId=parseInt(document.getElementById('ag-pet').value), srvId=parseInt(document.getElementById('ag-servico').value);
+  if (!dt||!hr||!petId||!srvId) { alert('Preencha todos os campos!'); return; }
+  const pet=data.pets.find(p=>p.id===petId), srv=data.servicos.find(s=>s.id===srvId);
+  const obj={ id:editingId.agendamento||data.nextId.agendamentos++, data:dt, hora:hr, petId, srvId, petNome:pet?.nome||'', donoNome:pet?.donoNome||'', servicoNome:srv?.nome||'', valor:parseFloat(document.getElementById('ag-valor').value)||srv?.preco||0, status:document.getElementById('ag-status').value, obs:document.getElementById('ag-obs').value.trim() };
+  if (editingId.agendamento) { data.agendamentos=data.agendamentos.map(a=>a.id===editingId.agendamento?obj:a); } else { data.agendamentos.push(obj); }
+  data.agendamentos.sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+  closeModal('modal-agendamento');
+  ['ag-data','ag-hora','ag-valor','ag-obs'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('ag-pet').value=''; document.getElementById('ag-servico').value=''; document.getElementById('ag-status').value='Pendente';
+  renderAgendamentos(); renderDashboard(); salvarDados(); showToast('✅ Agendamento salvo!');
+}
+
+function renderAgendamentos() {
+  const tbody=document.getElementById('tabela-agendamentos');
+  if (!data.agendamentos.length) { tbody.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="empty-icon">📅</div><div class="empty-text">Nenhum agendamento</div></div></td></tr>`; return; }
+  const sb={Pendente:'badge-pending',Confirmado:'badge-active','Concluído':'badge-done',Cancelado:''};
+  tbody.innerHTML=data.agendamentos.map(a=>{const[ano,mes,dia]=a.data.split('-'); return `<tr><td><strong>${dia}/${mes}/${ano}</strong><br><span style="color:var(--muted);font-size:12px">${a.hora}</span></td><td>${a.petNome}</td><td>${a.donoNome}</td><td>${a.servicoNome}</td><td><span class="badge ${sb[a.status]||''}">${a.status}</span></td><td>R$ ${parseFloat(a.valor).toFixed(2)}</td><td><div class="actions"><button class="btn btn-edit" onclick="editAgendamento(${a.id})">✏️</button><button class="btn btn-danger" onclick="deletar('agendamentos',${a.id})">🗑️</button></div></td></tr>`;}).join('');
+}
+
+function editAgendamento(id) {
+  const a=data.agendamentos.find(x=>x.id===id); if(!a) return;
+  editingId.agendamento=id; populateAgPet(); populateAgServico();
+  document.getElementById('ag-data').value=a.data; document.getElementById('ag-hora').value=a.hora; document.getElementById('ag-pet').value=a.petId; document.getElementById('ag-servico').value=a.srvId; document.getElementById('ag-valor').value=a.valor; document.getElementById('ag-status').value=a.status; document.getElementById('ag-obs').value=a.obs;
+  openModal('modal-agendamento');
+}
+
+// ===== SERVIÇOS =====
+function salvarServico() {
+  const nome=document.getElementById('srv-nome').value.trim(), preco=parseFloat(document.getElementById('srv-preco').value);
+  if (!nome||isNaN(preco)) { alert('Nome e preço obrigatórios!'); return; }
+  const obj={ id:editingId.servico||data.nextId.servicos++, nome, preco, desc:document.getElementById('srv-desc').value.trim(), dur:document.getElementById('srv-dur').value.trim() };
+  if (editingId.servico) { data.servicos=data.servicos.map(s=>s.id===editingId.servico?obj:s); } else { data.servicos.push(obj); }
+  closeModal('modal-servico');
+  ['srv-nome','srv-desc','srv-preco','srv-dur'].forEach(id=>{document.getElementById(id).value='';});
+  renderServicos(); salvarDados(); showToast('✅ Serviço salvo!');
+}
+
+function renderServicos() {
+  const tbody=document.getElementById('tabela-servicos');
+  if (!data.servicos.length) { tbody.innerHTML=`<tr><td colspan="5"><div class="empty"><div class="empty-icon">✂️</div><div class="empty-text">Nenhum serviço</div></div></td></tr>`; return; }
+  tbody.innerHTML=data.servicos.map(s=>`<tr><td><strong>${s.nome}</strong></td><td style="color:var(--muted);font-size:13px">${s.desc||'—'}</td><td style="color:var(--success);font-weight:700">R$ ${parseFloat(s.preco).toFixed(2)}</td><td>${s.dur||'—'}</td><td><div class="actions"><button class="btn btn-edit" onclick="editServico(${s.id})">✏️</button><button class="btn btn-danger" onclick="deletar('servicos',${s.id})">🗑️</button></div></td></tr>`).join('');
+}
+
+function editServico(id) {
+  const s=data.servicos.find(x=>x.id===id); if(!s) return;
+  editingId.servico=id;
+  document.getElementById('srv-nome').value=s.nome; document.getElementById('srv-desc').value=s.desc; document.getElementById('srv-preco').value=s.preco; document.getElementById('srv-dur').value=s.dur;
+  openModal('modal-servico');
+}
+
+// ===== FINANCEIRO =====
+function renderFinanceiro() {
+  const conc=data.agendamentos.filter(a=>a.status==='Concluído'), pend=data.agendamentos.filter(a=>a.status!=='Concluído'&&a.status!=='Cancelado');
+  const tr=conc.reduce((s,a)=>s+parseFloat(a.valor||0),0), tp=pend.reduce((s,a)=>s+parseFloat(a.valor||0),0);
+  document.getElementById('fin-total').textContent='R$'+tr.toFixed(2);
+  document.getElementById('fin-pagos').textContent=conc.length;
+  document.getElementById('fin-pendente').textContent='R$'+tp.toFixed(2);
+  document.getElementById('fin-count').textContent=data.agendamentos.length;
+  const sb={Pendente:'badge-pending',Confirmado:'badge-active','Concluído':'badge-done',Cancelado:''};
+  document.getElementById('tabela-financeiro').innerHTML=!data.agendamentos.length
+    ? `<tr><td colspan="5"><div class="empty"><div class="empty-icon">💰</div><div class="empty-text">Nenhum registro</div></div></td></tr>`
+    : [...data.agendamentos].reverse().map(a=>{const[ano,mes,dia]=a.data.split('-'); return `<tr><td>${dia}/${mes}/${ano} ${a.hora}</td><td>${a.petNome} / ${a.donoNome}</td><td>${a.servicoNome}</td><td style="color:var(--success);font-weight:700">R$ ${parseFloat(a.valor).toFixed(2)}</td><td><span class="badge ${sb[a.status]||''}">${a.status}</span></td></tr>`;}).join('');
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  verificarAlertaDia();
+  document.getElementById('stat-clientes').textContent=data.clientes.length;
+  document.getElementById('stat-pets').textContent=data.pets.length;
+  document.getElementById('stat-agendamentos').textContent=data.agendamentos.length;
+  const tot=data.agendamentos.filter(a=>a.status==='Concluído').reduce((s,a)=>s+parseFloat(a.valor||0),0);
+  document.getElementById('stat-receita').textContent='R$'+tot.toFixed(0);
+  const agDiv=document.getElementById('dash-agenda');
+  const up=data.agendamentos.filter(a=>a.status!=='Cancelado').slice(0,4);
+  agDiv.innerHTML=!up.length?`<div class="empty"><div class="empty-icon">📆</div><div class="empty-text">Nenhum agendamento ainda</div></div>`:up.map(a=>{const[ano,mes,dia]=a.data.split('-'); return `<div class="agenda-item"><div class="agenda-info"><div class="agenda-name">🐾 ${a.petNome}</div><div class="agenda-details">${a.donoNome} · ${a.servicoNome}</div></div><div class="agenda-time">${dia}/${mes}<br><span style="font-size:14px">${a.hora}</span></div></div>`;}).join('');
+  const tbody=document.getElementById('dash-clientes');
+  if (!data.clientes.length) { tbody.innerHTML=`<tr><td colspan="4"><div class="empty"><div class="empty-icon">🌿</div><div class="empty-text">Nenhum cliente ainda</div></div></td></tr>`; }
+  else { tbody.innerHTML=[...data.clientes].reverse().slice(0,5).map(c=>{const pts=data.pets.filter(p=>p.donoId===c.id).length; return `<tr><td><span class="avatar">👤</span>${c.nome}</td><td>${c.tel}</td><td>${pts} pet${pts!==1?'s':''}</td><td>${c.data}</td></tr>`;}).join(''); }
+}
+
+function verificarAlertaDia() {
+  const hoje=new Date(), dd=String(hoje.getDate()).padStart(2,'0'), mm=String(hoje.getMonth()+1).padStart(2,'0'), yyyy=hoje.getFullYear();
+  const hojeStr=yyyy+'-'+mm+'-'+dd;
+  const agHoje=data.agendamentos.filter(a=>a.data===hojeStr&&a.status!=='Cancelado');
+  const box=document.getElementById('alerta-dia');
+  if (agHoje.length>0) {
+    box.style.display='flex';
+    document.getElementById('alerta-count').textContent=agHoje.length;
+    document.getElementById('alerta-lista').innerHTML=agHoje.map(a=>'• '+a.hora+' — '+a.petNome+' ('+a.donoNome+') · '+a.servicoNome).join('<br>');
+  } else { box.style.display='none'; }
+}
+
+// ===== DISTÂNCIA =====
+async function coordsParaEndereco(endereco) {
+  // Tenta múltiplas APIs para garantir que funcione
+  const apis = [
+    () => fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(endereco) + '&limit=1&accept-language=pt-BR')
+            .then(r => r.json())
+            .then(results => {
+              if (!results || !results.length) throw new Error('não encontrado');
+              return { lat: parseFloat(results[0].lat), lon: parseFloat(results[0].lon) };
+            }),
+    () => fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(endereco) + '&limit=1&lang=pt')
+            .then(r => r.json())
+            .then(data => {
+              if (!data.features || !data.features.length) throw new Error('não encontrado');
+              const [lon, lat] = data.features[0].geometry.coordinates;
+              return { lat, lon };
+            })
+  ];
+
+  for (const api of apis) {
+    try {
+      const result = await api();
+      return result;
+    } catch(e) {
+      continue;
+    }
+  }
+  throw new Error('Endereço não encontrado: ' + endereco);
+}
+
+function distanciaKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+async function calcularDistancia() {
+  const origem = document.getElementById('end-origem').value.trim();
+  const destino = document.getElementById('end-destino').value.trim();
+  if (!origem || !destino) { alert('Preencha os dois endereços!'); return; }
+
+  data.enderecoLoja = origem;
+  salvarDados();
+
+  const loading = document.getElementById('dist-loading');
+  const result = document.getElementById('dist-result');
+  loading.style.display = 'block';
+  result.style.display = 'none';
+  loading.textContent = '⏳ Buscando endereços...';
+
+  try {
+    loading.textContent = '⏳ Buscando origem...';
+    const orig = await coordsParaEndereco(origem);
+
+    loading.textContent = '⏳ Buscando destino...';
+    const dest = await coordsParaEndereco(destino);
+
+    const km = distanciaKm(orig.lat, orig.lon, dest.lat, dest.lon);
+    const tempoMin = Math.round(km / 35 * 60); // 35km/h média urbana
+    const tempoTexto = tempoMin < 60
+      ? '~' + tempoMin + ' min no trânsito'
+      : '~' + Math.floor(tempoMin/60) + 'h ' + (tempoMin%60) + 'min no trânsito';
+
+    document.getElementById('dist-km').textContent = km.toFixed(1) + ' km';
+    document.getElementById('dist-tempo').textContent = '🚗 ' + tempoTexto;
+    result.style.display = 'block';
+    loading.style.display = 'none';
+  } catch(e) {
+    loading.style.display = 'none';
+    result.style.display = 'none';
+    alert('⚠️ Não foi possível calcular.\n\nDica: tente colocar o endereço mais completo, ex:\n"Av. Paulista, 1000, Bela Vista, São Paulo, SP"');
+  }
+}
+
+async function calcularTodos() {
+  const origem = document.getElementById('end-origem').value.trim();
+  if (!origem) { alert('Digite primeiro o endereço do petshop no campo acima!'); return; }
+
+  const clientesComEnd = data.clientes.filter(c => c.end && c.end.trim());
+  if (!clientesComEnd.length) { alert('Nenhum cliente com endereço cadastrado!'); return; }
+
+  const lista = document.getElementById('dist-lista-clientes');
+  lista.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);">⏳ Calculando distâncias...</div>';
+
+  try {
+    const origCoords = await coordsParaEndereco(origem);
+    const resultados = [];
+
+    for (const c of clientesComEnd) {
+      try {
+        const end = c.end + (c.cidade ? ', ' + c.cidade : '');
+        const dest = await coordsParaEndereco(end);
+        const km = distanciaKm(origCoords.lat, origCoords.lon, dest.lat, dest.lon);
+        resultados.push({ cliente: c, km });
+        await new Promise(r => setTimeout(r, 300)); // respeita rate limit
+      } catch(e) { resultados.push({ cliente: c, km: null }); }
+    }
+
+    resultados.sort((a, b) => (a.km||999) - (b.km||999));
+
+    lista.innerHTML = resultados.map(r => `
+      <div class="dist-item">
+        <div class="dist-item-info">
+          <div class="dist-item-nome">👤 ${r.cliente.nome}</div>
+          <div class="dist-item-end">📍 ${r.cliente.end}${r.cliente.cidade ? ', ' + r.cliente.cidade : ''}</div>
+        </div>
+        ${r.km ? `<span class="dist-badge">${r.km.toFixed(1)} km</span>` : '<span style="color:var(--muted);font-size:12px;">Não encontrado</span>'}
+      </div>`).join('');
+  } catch(e) {
+    lista.innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">Erro ao calcular. Verifique o endereço do petshop.</div></div>';
+  }
+}
+
+// ===== IMPRESSÃO =====
+function imprimirFicha(clienteId) {
+  const c=data.clientes.find(x=>x.id===clienteId); if(!c) return;
+  const pets=data.pets.filter(p=>p.donoId===clienteId);
+  const ags=data.agendamentos.filter(a=>pets.some(p=>p.id===a.petId)).slice(-8).reverse();
+  let html=`<div style="font-family:DM Sans,sans-serif;color:#1b2e1b;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #c8e6c9;">
+      <div style="font-size:32px;">🐶🌵</div>
+      <div><div style="font-family:Playfair Display,serif;font-size:18px;font-weight:700;color:#2e7d32;">Pet & Suculentinhas do Amor</div><div style="font-size:11px;color:#6a8f6a;">Ficha gerada em ${new Date().toLocaleDateString('pt-BR')}</div></div>
+    </div>
+    <div style="font-size:20px;font-weight:700;margin-bottom:12px;">👤 ${c.nome}</div>`;
+  html+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+    <div style="background:#e8f5e8;border-radius:8px;padding:10px;"><div style="font-size:10px;color:#6a8f6a;text-transform:uppercase;letter-spacing:1px;">Telefone</div><div style="font-weight:700;">${c.tel||'—'}</div></div>
+    <div style="background:#e8f5e8;border-radius:8px;padding:10px;"><div style="font-size:10px;color:#6a8f6a;text-transform:uppercase;letter-spacing:1px;">E-mail</div><div style="font-weight:700;">${c.email||'—'}</div></div>
+    <div style="background:#e8f5e8;border-radius:8px;padding:10px;grid-column:1/-1;"><div style="font-size:10px;color:#6a8f6a;text-transform:uppercase;letter-spacing:1px;">Endereço</div><div style="font-weight:700;">${c.end?c.end+(c.cidade?', '+c.cidade:''):'—'}</div></div>
+  </div>`;
+  if (pets.length) {
+    html+=`<div style="font-size:13px;font-weight:700;color:#2e7d32;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">🐾 Pets</div>`;
+    pets.forEach(p=>{html+=`<div style="background:#f0f7f0;border:1px solid #c8e6c9;border-radius:8px;padding:10px;margin-bottom:8px;"><div style="font-weight:800;font-size:15px;">${p.nome} <span style="font-size:12px;color:#6a8f6a;">(${p.especie}${p.raca?', '+p.raca:''})</span></div>${p.obs?`<div style="color:#f57c00;font-size:12px;margin-top:4px;">⚠️ ${p.obs}</div>`:''}</div>`;});
+  }
+  if (ags.length) {
+    html+=`<div style="font-size:13px;font-weight:700;color:#2e7d32;margin:12px 0 8px;text-transform:uppercase;letter-spacing:1px;">📋 Últimos Atendimentos</div>`;
+    ags.forEach(a=>{const[ano,mes,dia]=a.data.split('-'); html+=`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e8f5e8;font-size:13px;"><span>${dia}/${mes}/${ano} ${a.hora}</span><span>${a.petNome}</span><span>${a.servicoNome}</span><span style="color:#2e7d32;font-weight:700;">R$${parseFloat(a.valor).toFixed(2)}</span></div>`;});
+  }
+  html+='</div>';
+  document.getElementById('print-area').innerHTML=html;
+  openModal('modal-print');
+}
+
+// ===== UTILS =====
+function deletar(tipo, id) {
+  if (!confirm('Excluir este item?')) return;
+  data[tipo]=data[tipo].filter(x=>x.id!==id);
+  if(tipo==='clientes') renderClientes();
+  if(tipo==='pets') renderPets();
+  if(tipo==='agendamentos') renderAgendamentos();
+  if(tipo==='servicos') renderServicos();
+  renderDashboard(); salvarDados();
+}
+
+function showToast(msg) {
+  let t=document.getElementById('toast');
+  if (!t) { t=document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;bottom:28px;right:28px;background:#2e7d32;color:#fff;padding:12px 20px;border-radius:10px;font-family:DM Sans,sans-serif;font-weight:700;font-size:14px;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none;box-shadow:0 4px 12px rgba(46,125,50,0.3);'; document.body.appendChild(t); }
+  t.textContent=msg; t.style.opacity='1';
+  setTimeout(()=>{t.style.opacity='0';},2200);
+}
+
+// ===== INIT =====
+carregarDados();
+renderDashboard();
+renderServicos();
+verificarAlertaDia();
+setInterval(verificarAlertaDia, 60000);
+if (data.enderecoLoja) document.getElementById('end-origem').value = data.enderecoLoja;
+</script>
+</body>
+</html>
